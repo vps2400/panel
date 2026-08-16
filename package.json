@@ -1,0 +1,38 @@
+{
+  "name": "fai-panel",
+  "version": "1.0.0",
+  "description": "Fai Panel - Game & VPS Management Dashboard with Custom Themes, Nest/Eggs, and Real-time Console",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "fai-panel",
+    "game-panel",
+    "vps-manager",
+    "pterodactyl-alternative",
+    "docker"
+  ],
+  "author": "Fai Panel Developer",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.9.13",
+    "dockerode": "^4.0.2",
+    "ws": "^8.16.0",
+    "pg": "^8.11.5",
+    "@prisma/client": "^5.14.0",
+    "express-rate-limit": "^7.2.0",
+    "multer": "^1.4.5-lts.1",
+    "axios": "^1.6.8"
+  },
+  "devDependencies": {
+    "prisma": "^5.14.0",
+    "nodemon": "^3.1.0"
+  }
+}
