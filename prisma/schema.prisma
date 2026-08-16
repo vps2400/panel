@@ -1,0 +1,71 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  username         String    @unique
+  password         String
+  role             Role      @default(USER)
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  servers          Server[]
+}
+
+model Node {
+  id        String   @id @default(uuid())
+  name      String
+  ip        String
+  port      Int      @default(8080)
+  secretKey String
+  servers   Server[]
+  createdAt DateTime @default(now())
+}
+
+model Nest {
+  id          String   @id @default(uuid())
+  name        String   // e.g., "Minecraft", "Node.js", "Linux VPS"
+  description String?
+  eggs        Egg[]
+  createdAt   DateTime @default(now())
+}
+
+model Egg {
+  id          String   @id @default(uuid())
+  nestId      String
+  nest        Nest     @relation(fields: [nestId], references: [id])
+  name        String   // e.g., "Paper Minecraft", "Python 3.10", "Ubuntu 22.04 VPS"
+  dockerImage String   // e.g., "ubuntu:latest", "itzg/minecraft-server"
+  startupCmd  String
+  servers     Server[]
+  createdAt   DateTime @default(now())
+}
+
+model Server {
+  id          String   @id @default(uuid())
+  name        String
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+  nodeId      String
+  node        Node     @relation(fields: [nodeId], references: [id])
+  eggId       String
+  egg         Egg      @relation(fields: [eggId], references: [id])
+  memoryMB    Int      @default(1024)
+  cpuQuota    Float    @default(1.0)
+  diskMB      Int      @default(5000)
+  status      String   @default("offline")
+  createdAt   DateTime @default(now())
+}
