@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum ServerStatus {
+  PROVISIONING
+  RUNNING
+  STOPPED
+  REBOOTING
+  TERMINATED
+}
+
+enum IpStatus {
+  AVAILABLE
+  ASSIGNED
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  password  String
+  role      Role       @default(USER)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  servers   Server[]
+  auditLogs AuditLog[]
+}
+
+model Server {
+  id        String       @id @default(uuid())
+  name      String
+  status    ServerStatus @default(PROVISIONING)
+  cpuCores  Int          @default(1)
+  ramMb     Int          @default(1024)
+  diskGb    Int          @default(25)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress IPAddress?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model IPAddress {
+  id       String   @id @default(uuid())
+  address  String   @unique
+  status   IpStatus @default(AVAILABLE)
+  serverId String?  @unique
+  server   Server?  @relation(fields: [serverId], references: [id], onDelete: SetNull)
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  details   String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
